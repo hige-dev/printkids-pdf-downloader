@@ -53,6 +53,40 @@
     statusEl.textContent = `完了: ${pdfLinks.length}件のPDFを「${folderName}」フォルダにダウンロードしました`;
   }
 
+  // ZIPファイルとしてまとめてダウンロード
+  async function downloadAsZip(pdfLinks, folderName, statusEl) {
+    const zip = new JSZip();
+
+    for (let i = 0; i < pdfLinks.length; i++) {
+      const pdf = pdfLinks[i];
+      statusEl.textContent = `取得中: ${i + 1}/${pdfLinks.length} - ${pdf.filename}`;
+
+      try {
+        const response = await fetch(pdf.url);
+        const blob = await response.blob();
+        zip.file(pdf.filename, blob);
+      } catch (error) {
+        console.error(`[PrintKids] Failed to fetch ${pdf.filename}:`, error);
+        statusEl.textContent = `エラー: ${pdf.filename} の取得に失敗`;
+      }
+    }
+
+    statusEl.textContent = 'ZIPファイルを作成中...';
+
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const zipUrl = URL.createObjectURL(zipBlob);
+
+    const a = document.createElement('a');
+    a.href = zipUrl;
+    a.download = `${folderName}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(zipUrl);
+
+    statusEl.textContent = `完了: ${pdfLinks.length}件のPDFを「${folderName}.zip」としてダウンロードしました`;
+  }
+
   // 一括ダウンロードボタンを作成
   function createDownloadButton() {
     const pdfLinks = getPdfLinks();
@@ -69,15 +103,15 @@
     const container = document.createElement('div');
     container.id = 'pk-download-container';
 
-    // フォルダ名表示
+    // ファイル名表示
     const folderInfo = document.createElement('div');
     folderInfo.id = 'pk-folder-info';
-    folderInfo.textContent = `保存先: print-kids/${folderName}/`;
+    folderInfo.textContent = `ZIPファイル名: ${folderName}.zip`;
 
     // ボタン作成
     const button = document.createElement('button');
     button.id = 'pk-download-btn';
-    button.textContent = `PDFを一括ダウンロード (${pdfLinks.length}件)`;
+    button.textContent = `ZIPでまとめてダウンロード (${pdfLinks.length}件)`;
 
     // ステータス表示エリア
     const status = document.createElement('div');
@@ -137,10 +171,10 @@
       }
     }
 
-    // 一括ダウンロードボタンのイベント
+    // 一括ダウンロードボタンのイベント（ZIPでまとめてダウンロード）
     button.addEventListener('click', () => {
-      if (confirm(`${pdfLinks.length}件のPDFを「${folderName}」フォルダにダウンロードします。よろしいですか？`)) {
-        downloadWithDelay(pdfLinks, folderName, status);
+      if (confirm(`${pdfLinks.length}件のPDFを「${folderName}.zip」としてダウンロードします。よろしいですか？`)) {
+        downloadAsZip(pdfLinks, folderName, status);
       }
     });
 
