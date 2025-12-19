@@ -87,6 +87,44 @@
     statusEl.textContent = `完了: ${pdfLinks.length}件のPDFを「${folderName}.zip」としてダウンロードしました`;
   }
 
+  // 1つのPDFに結合してダウンロード
+  async function downloadAsMergedPdf(pdfLinks, folderName, statusEl) {
+    const { PDFDocument } = PDFLib;
+    const mergedPdf = await PDFDocument.create();
+
+    for (let i = 0; i < pdfLinks.length; i++) {
+      const pdf = pdfLinks[i];
+      statusEl.textContent = `取得中: ${i + 1}/${pdfLinks.length} - ${pdf.filename}`;
+
+      try {
+        const response = await fetch(pdf.url);
+        const pdfBytes = await response.arrayBuffer();
+        const pdfDoc = await PDFDocument.load(pdfBytes);
+        const pages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+        pages.forEach(page => mergedPdf.addPage(page));
+      } catch (error) {
+        console.error(`[PrintKids] Failed to merge ${pdf.filename}:`, error);
+        statusEl.textContent = `エラー: ${pdf.filename} の結合に失敗`;
+      }
+    }
+
+    statusEl.textContent = 'PDFを結合中...';
+
+    const mergedPdfBytes = await mergedPdf.save();
+    const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+    const pdfUrl = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = pdfUrl;
+    a.download = `${folderName}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(pdfUrl);
+
+    statusEl.textContent = `完了: ${pdfLinks.length}件のPDFを「${folderName}.pdf」に結合しました`;
+  }
+
   // 一括ダウンロードボタンを作成
   function createDownloadButton() {
     const pdfLinks = getPdfLinks();
@@ -108,10 +146,15 @@
     folderInfo.id = 'pk-folder-info';
     folderInfo.textContent = `ZIPファイル名: ${folderName}.zip`;
 
-    // ボタン作成
+    // ZIPボタン作成
     const button = document.createElement('button');
     button.id = 'pk-download-btn';
-    button.textContent = `ZIPでまとめてダウンロード (${pdfLinks.length}件)`;
+    button.textContent = `ZIPでダウンロード (${pdfLinks.length}件)`;
+
+    // PDF結合ボタン作成
+    const mergeBtn = document.createElement('button');
+    mergeBtn.id = 'pk-merge-btn';
+    mergeBtn.textContent = `1つのPDFに結合 (${pdfLinks.length}件)`;
 
     // ステータス表示エリア
     const status = document.createElement('div');
@@ -149,6 +192,7 @@
 
     container.appendChild(folderInfo);
     container.appendChild(button);
+    container.appendChild(mergeBtn);
     container.appendChild(toggleBtn);
     container.appendChild(status);
     container.appendChild(listContainer);
@@ -171,10 +215,17 @@
       }
     }
 
-    // 一括ダウンロードボタンのイベント（ZIPでまとめてダウンロード）
+    // ZIPダウンロードボタンのイベント
     button.addEventListener('click', () => {
       if (confirm(`${pdfLinks.length}件のPDFを「${folderName}.zip」としてダウンロードします。よろしいですか？`)) {
         downloadAsZip(pdfLinks, folderName, status);
+      }
+    });
+
+    // PDF結合ボタンのイベント
+    mergeBtn.addEventListener('click', () => {
+      if (confirm(`${pdfLinks.length}件のPDFを1つの「${folderName}.pdf」に結合してダウンロードします。よろしいですか？`)) {
+        downloadAsMergedPdf(pdfLinks, folderName, status);
       }
     });
 

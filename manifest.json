@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Print Kids PDF Downloader",
-  "version": "1.1",
+  "version": "1.2",
   "description": "print-kids.net のPDFを一括ダウンロード",
   "permissions": ["downloads"],
   "host_permissions": ["https://print-kids.net/*"],
@@ -11,7 +11,7 @@
   "content_scripts": [
     {
       "matches": ["https://print-kids.net/*"],
-      "js": ["jszip.min.js", "content.js"],
+      "js": ["pdf-lib.min.js", "jszip.min.js", "content.js"],
       "css": ["styles.css"]
     }
   ]
