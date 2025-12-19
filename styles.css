@@ -1,0 +1,120 @@
+#pk-download-container {
+  display: block !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 99999 !important;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  padding: 20px !important;
+  margin: 15px 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
+  opacity: 1 !important;
+}
+
+#pk-folder-info {
+  display: block !important;
+  visibility: visible !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 13px !important;
+  margin-bottom: 12px !important;
+  padding: 8px 12px !important;
+  background: rgba(0, 0, 0, 0.15) !important;
+  border-radius: 6px !important;
+  font-family: monospace !important;
+  opacity: 1 !important;
+}
+
+#pk-download-btn {
+  display: inline-block !important;
+  visibility: visible !important;
+  background: #fff !important;
+  color: #667eea !important;
+  border: none !important;
+  padding: 15px 30px !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease;
+  margin-right: 10px !important;
+  opacity: 1 !important;
+}
+
+#pk-download-btn:hover {
+  background: #f0f0f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+#pk-toggle-list {
+  display: inline-block !important;
+  visibility: visible !important;
+  background: transparent !important;
+  color: #fff !important;
+  border: 2px solid #fff !important;
+  padding: 12px 20px !important;
+  font-size: 14px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  transition: all 0.3s ease;
+  opacity: 1 !important;
+}
+
+#pk-toggle-list:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#pk-download-status {
+  color: #fff;
+  margin-top: 12px;
+  font-size: 14px;
+  min-height: 20px;
+}
+
+#pk-pdf-list {
+  background: rgba(255, 255, 255, 0.95);
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.pk-pdf-item {
+  display: block;
+  padding: 8px 10px;
+  margin: 4px 0;
+  background: #f5f5f5;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #333;
+  transition: background 0.2s ease;
+}
+
+.pk-pdf-item:hover {
+  background: #e8e8e8;
+}
+
+.pk-pdf-item input[type="checkbox"] {
+  margin-right: 8px;
+  transform: scale(1.2);
+}
+
+#pk-download-selected {
+  background: #667eea;
+  color: #fff;
+  border: none;
+  padding: 12px 25px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+  width: 100%;
+  transition: all 0.3s ease;
+}
+
+#pk-download-selected:hover {
+  background: #5a6fd6;
+}
